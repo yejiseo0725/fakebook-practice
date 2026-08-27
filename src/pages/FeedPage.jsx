@@ -38,9 +38,8 @@ export default function FeedPage() {
         const formData = new FormData(form)
         await fetch(`/api/posts/${postId}/comments`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json',
-                body: JSON.stringify({content: formData.get('content')})
-            }
+            headers: { 'Content-Type': 'application/json'},
+            body: JSON.stringify({content: formData.get('content')})
         })
         form.reset()
         await loadFeed()
@@ -99,10 +98,9 @@ export default function FeedPage() {
 
                             {session && (
                                 <form onSubmit={(event) => {
-                                    createComment(event.post._id)
-                                }}>
+                                    createComment(event, post._id)}}>
                                     <label>
-                                        <input type="text" maxLength="300" required />
+                                        <input name="content" type="text" maxLength="300" required />
                                     </label>
                                     <button>댓글 등록</button>
                                 </form>
