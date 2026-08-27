@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { ClipLoader } from "react-spinners"
+import { authClient } from "../../auth-client"
 
 function formatDate(date) {
     return new Date(date).toLocaleString('ko-KR')
@@ -7,29 +8,70 @@ function formatDate(date) {
 
 export default function FeedPage() {
     const [feed, setFeed] = useState(null)
+    const { data: session } = authClient.useSession()
+    const postInputRef = useRef(null)
+
+    async function loadFeed() {
+        const response = await fetch('/api/posts')
+        setFeed(await response.json())
+    }
 
     useEffect(() => {
-        async function loadFeed() {
-            const response = await fetch('/api/posts')
-            setFeed(await response.json())
-        }
-
         loadFeed()
     }, [])
+
+    async function createPost(event) {
+        event.preventDefault()
+        await fetch('/api/posts', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ content: postInputRef.current.value })
+        })
+
+        postInputRef.current.value = ''
+        await loadFeed()
+    }
+
+    async function createComment(event, postId) {
+        event.preventDefault()
+        const form = event.currentTarget
+        const formData = new FormData(form)
+        await fetch(`/api/posts/${postId}/comments`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json',
+                body: JSON.stringify({content: formData.get('content')})
+            }
+        })
+        form.reset()
+        await loadFeed()
+    }
 
     if (!feed) {
         return <ClipLoader></ClipLoader>
     }
 
-    console.log(feed);
+    console.log(feed)
 
     return (
         <>
             <section>
                 <h2>피드</h2>
 
-                {feed.posts.length === 0 && <p>
-                아직 게시글이 없습니다.</p>}
+                {session && (
+                    <form onSubmit={createPost}>
+                        <label htmlFor="post-content">새 글 작성
+                            <textarea 
+                                ref={postInputRef}
+                                rows="4"
+                                maxLength="1000" 
+                                required 
+                            />
+                        </label>
+                        <button>게시</button>
+                    </form>
+                )}
+
+                {feed.posts.length === 0 && <p>아직 게시글이 없습니다.</p>}
 
                 {feed.posts.map((post) => {
                     return <article key={post._id}>
@@ -53,8 +95,18 @@ export default function FeedPage() {
                                     </p>
                                     <p>{comment.content}</p>
                                 </article>
-
                             ))}
+
+                            {session && (
+                                <form onSubmit={(event) => {
+                                    createComment(event.post._id)
+                                }}>
+                                    <label>
+                                        <input type="text" maxLength="300" required />
+                                    </label>
+                                    <button>댓글 등록</button>
+                                </form>
+                            )}
                         </section>
                     </article>
                 })}

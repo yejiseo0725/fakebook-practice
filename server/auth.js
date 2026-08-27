@@ -13,7 +13,7 @@ export const auth = betterAuth({
     enabled: true
   },
   baseURL: {
-    allowedHosts: ['localhost:', '127.0.0.1:'],
+    allowedHosts: ['localhost:*', '127.0.0.1:*'],
     fallback: 'http://localhost:3000/',
     protocol: 'http'
   }
