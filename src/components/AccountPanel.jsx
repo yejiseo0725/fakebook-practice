@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { ClipLoader } from "react-spinners"
 import { authClient } from "../../auth-client" 
+import { Link } from "react-router-dom"
 
 export default function AccountPanel() {
     const { data: session, isPending } = authClient.useSession()
@@ -46,8 +47,6 @@ export default function AccountPanel() {
         form.reset()
     }
 
-    
-
     // 로그인 관련 통신 중인지 여부 알기
     if(isPending) {
         return <ClipLoader></ClipLoader>
@@ -58,7 +57,11 @@ export default function AccountPanel() {
         return (
             <section>
                 <h2>내 정보</h2>
-                <p>{session.user.email}</p>
+                <p>
+                    <Link to={`/users/${session.user.id}`}>
+                        {session.user.email}
+                    </Link>
+                </p>
                 <button onClick={signOut}>로그아웃</button>
             </section>
         )

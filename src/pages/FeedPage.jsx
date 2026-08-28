@@ -14,7 +14,6 @@ export default function FeedPage() {
     const postInputRef = useRef(null)
 
     async function loadFeed() {
-
         let url = '/api/posts'
 
         if(userId) {
