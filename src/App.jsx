@@ -16,8 +16,9 @@ export default function App() {
       
         <main>
           <Routes>
-            <Route  path="/" element={<FeedPage />}></Route>
-            <Route  path="*" element={<p>페이지가 없습니다.</p>}></Route>
+            <Route path="/" element={<FeedPage />}></Route>
+            <Route path="users/:userId" element={<FeedPage />}></Route>
+            <Route path="*" element={<p>페이지가 없습니다.</p>}></Route>
           </Routes>
         </main>
 

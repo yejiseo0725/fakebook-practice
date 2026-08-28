@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useState, useRef } from "react"
+import { Link, useParams } from 'react-router-dom'
 import { ClipLoader } from "react-spinners"
 import { authClient } from "../../auth-client"
 
@@ -7,18 +8,26 @@ function formatDate(date) {
 }
 
 export default function FeedPage() {
+    const { userId } = useParams()
     const [feed, setFeed] = useState(null)
     const { data: session } = authClient.useSession()
     const postInputRef = useRef(null)
 
     async function loadFeed() {
-        const response = await fetch('/api/posts')
+
+        let url = '/api/posts'
+
+        if(userId) {
+            url = `/api/users/${userId}/posts`
+        }
+        const response = await fetch(url)
         setFeed(await response.json())
     }
 
     useEffect(() => {
+        setFeed(null)
         loadFeed()
-    }, [])
+    }, [userId])
 
     async function createPost(event) {
         event.preventDefault()
@@ -54,9 +63,11 @@ export default function FeedPage() {
     return (
         <>
             <section>
-                <h2>피드</h2>
+                <h2>
+                    {feed.user ? `${feed.user.email}의 피드` : '피드'}
+                </h2>
 
-                {session && (
+                {session && !userId && (
                     <form onSubmit={createPost}>
                         <label htmlFor="post-content">새 글 작성
                             <textarea 
@@ -74,7 +85,11 @@ export default function FeedPage() {
 
                 {feed.posts.map((post) => {
                     return <article key={post._id}>
-                        <h3>{post.author ? post.author.email : '익명'}</h3>
+                        <h3>{post.author ? (
+                            <Link to={`/users/${post.author.id}`}>
+                                {post.author.email}
+                            </Link>
+                        ): '익명'}</h3>
                         <p>
                             <small>{formatDate(post.createdAt)}</small>
                         </p>

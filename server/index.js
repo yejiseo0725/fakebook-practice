@@ -132,9 +132,15 @@ async function readPost(post) {
   }
 }
 
-async function readPosts() {
-  //여러개의 글 가져오기
-  const posts = await db.collection('posts').find().sort({createdAt: -1}).toArray()
+async function readPosts(userId) {
+  //여러개의 글 가져오기: userId 가 있으면 해당 유저의 데이터만 리턴 하도록. userId 가 없으면 그냥 현재처럼 전체 데이터를 리턴하도록
+  let filter = {}
+
+  if (userId) {
+    filter = { userId: userId }
+  }
+  
+  const posts = await db.collection('posts').find(filter).sort({createdAt: -1}).toArray()
 
   const postsWithAuthor = []
   for (const post of posts) {
@@ -145,6 +151,19 @@ async function readPosts() {
   return postsWithAuthor
 
 }
+
+app.get('/api/users/:userId/posts', async (request, response) => {
+  const user = await readAuthor(request.params.userId)
+
+  if (!user) {
+    return response.status(404).json({message: '사용자고 꼭 필요합니다!~'})
+  }
+
+  response.json({
+    user,
+    posts: await readPosts(user.id)
+  })
+})
 
 app.get('/api/posts', async (request, response) => {
   response.json({ posts: await readPosts() })
